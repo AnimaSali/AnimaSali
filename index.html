@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculateur de tarif journalier freelance (TJM) – ANSAFA</title>
+<meta name="description" content="Calculez le tarif journalier et horaire à facturer pour atteindre le revenu net que vous visez, en tenant compte des charges, congés et jours non facturables.">
+<meta property="og:site_name" content="ANSAFA">
+<meta property="og:title" content="Calculateur de tarif journalier freelance (TJM)">
+<meta property="og:description" content="Quel tarif facturer pour atteindre votre revenu net ? Calcul instantané, gratuit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF1F4;--surface:#fff;--ink:#14213D;--muted:#5B6781;--line:#CBD4DE;--accent:#0F7B7D;--res-bg:#14213D;--res-fg:#DCE4F2;--res-num:#F2B632;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1626;--surface:#17223A;--ink:#E8EDF5;--muted:#9AA7C0;--line:#2B3856;--accent:#4FC3C5;--res-bg:#0A101D;--res-fg:#B9C5DD;--res-num:#F2B632;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1626;--surface:#17223A;--ink:#E8EDF5;--muted:#9AA7C0;--line:#2B3856;--accent:#4FC3C5;--res-bg:#0A101D;--res-fg:#B9C5DD;--res-num:#F2B632;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:0 0 8px;max-width:18ch}
+.lead{color:var(--muted);margin:0 0 26px;max-width:56ch}
+.grid{display:grid;gap:18px;grid-template-columns:1fr}
+.result{order:-1}
+@media (min-width:820px){.grid{grid-template-columns:1.1fr .9fr;align-items:start}.result{order:0;position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel h2{font-size:1.05rem;margin:0 0 14px;font-weight:600}
+.field{display:grid;gap:6px;margin-bottom:16px}
+.field label{font-weight:600;font-size:.95rem}
+.field small{color:var(--muted);font-size:.82rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+input[type=number],select{width:100%;font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.rangeval{font-weight:800;color:var(--accent)}
+.result{background:var(--res-bg);color:var(--res-fg);border-radius:14px;padding:24px}
+.result .lab{font-size:.95rem;margin:0}
+.big{font-size:clamp(3rem,12vw,4.6rem);font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--res-num);margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.sub{margin:0 0 18px}
+dl{margin:0;display:grid;gap:8px;border-top:1px solid rgba(255,255,255,.18);padding-top:14px}
+dl div{display:flex;justify-content:space-between;gap:12px}
+dt{opacity:.85}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+button{margin-top:18px;width:100%;font:inherit;font-weight:600;padding:12px;border-radius:8px;border:0;background:var(--res-num);color:#14213D;cursor:pointer}
+.warn{margin:12px 0 0;color:#FFB4A8;font-size:.9rem}
+.note{color:var(--muted);font-size:.85rem;margin-top:24px;max-width:70ch}
+.extra,.how{margin-top:18px}
+.netout{margin:0;font-size:1.7rem;font-weight:800;color:var(--accent);padding:4px 0;font-variant-numeric:tabular-nums}
+.how p{color:var(--muted);max-width:70ch;margin:0 0 10px}
+.brand{font-weight:800;letter-spacing:.14em;margin:0 0 18px;color:var(--accent)}
+.foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.foot a{color:inherit}
+.how a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<p class="brand">ANSAFA</p>
+<h1>Quel tarif journalier facturer&nbsp;?</h1>
+<p class="lead">Indiquez le revenu net que vous voulez en poche. Le calcul tient compte des charges, des congés et des jours où vous ne facturez pas.</p>
+
+<div class="grid">
+<section class="panel" aria-label="Vos paramètres">
+<h2>Vos paramètres</h2>
+<div class="field"><label for="dev">Devise</label><select id="dev"><option value="EUR">Euro (€)</option><option value="XAF">Franc CFA (FCFA)</option></select></div>
+<div class="row">
+<div class="field"><label for="net">Net visé par mois (<span class="cur">€</span>)</label><input data-money id="net" type="number" inputmode="decimal" min="0" value="2500"></div>
+<div class="field"><label for="frais">Frais pro par mois (<span class="cur">€</span>)</label><input data-money id="frais" type="number" inputmode="decimal" min="0" value="150"></div>
+</div>
+<div class="field"><label for="charges">Charges et impôts sur le chiffre d’affaires : <span class="rangeval" id="chargesv">25 %</span></label>
+<input id="charges" type="range" min="0" max="60" step="1" value="25">
+<small>Ajustez selon votre statut. Ce taux s’applique à ce que vous facturez.</small></div>
+<div class="row">
+<div class="field"><label for="conges">Congés (jours/an)</label><input id="conges" type="number" inputmode="numeric" min="0" value="25"></div>
+<div class="field"><label for="feries">Jours fériés ouvrés</label><input id="feries" type="number" inputmode="numeric" min="0" value="8"></div>
+</div>
+<div class="row">
+<div class="field"><label for="autres">Maladie, formation (jours/an)</label><input id="autres" type="number" inputmode="numeric" min="0" value="5"></div>
+<div class="field"><label for="heures">Heures par jour</label><input id="heures" type="number" inputmode="decimal" min="1" max="24" value="7"></div>
+</div>
+<div class="field"><label for="nonfact">Temps non facturable : <span class="rangeval" id="nonfactv">20 %</span></label>
+<input id="nonfact" type="range" min="0" max="60" step="5" value="20">
+<small>Prospection, administratif, devis, comptabilité.</small></div>
+</section>
+
+<aside class="result" aria-live="polite">
+<p class="lab">Tarif journalier à facturer</p>
+<p class="big" id="tjm">–</p>
+<p class="sub" id="horaire">–</p>
+<dl>
+<div><dt>Chiffre d’affaires annuel</dt><dd id="caan">–</dd></div>
+<div><dt>Chiffre d’affaires mensuel</dt><dd id="cames">–</dd></div>
+<div><dt>Jours facturables par an</dt><dd id="jours">–</dd></div>
+<div><dt>Jours facturés par mois</dt><dd id="jmois">–</dd></div>
+</dl>
+<p class="warn" id="warn" hidden></p>
+<button type="button" id="copy">Copier le résumé</button>
+</aside>
+</div>
+
+<section class="panel extra" aria-label="Net estimé à votre tarif actuel">
+<h2>Et à votre tarif actuel ?</h2>
+<div class="row">
+<div class="field"><label for="tjmact">Votre tarif journalier (<span class="cur">€</span>)</label><input data-money id="tjmact" type="number" inputmode="decimal" min="0" value="300"></div>
+<div class="field"><small>Net estimé avec les paramètres ci-dessus</small><p class="netout"><span id="netact">–</span> par mois</p></div>
+</div>
+</section>
+
+<section class="panel how" aria-label="Méthode de calcul">
+<h2>Comment le tarif est calculé</h2>
+<p>Le chiffre d’affaires nécessaire est égal à votre net annuel, plus vos frais annuels, divisés par un moins votre taux de charges.</p>
+<p>Les jours facturables sont les 260 jours ouvrés d’une année, moins les congés, les jours fériés et les absences, puis réduits de la part de temps non facturable.</p>
+<p>Le tarif journalier est le chiffre d’affaires nécessaire divisé par les jours facturables. Le tarif horaire en découle selon vos heures par jour.</p>
+</section>
+
+<section class="panel how" aria-label="Autres calculateurs">
+<h2>Autres calculateurs</h2>
+<p><a href="marge.html">Prix de vente et marge</a> · <a href="seuil-rentabilite.html">Seuil de rentabilité</a> · <a href="devis.html">Devis d’une prestation</a> · <a href="retour-investissement.html">Retour sur investissement</a> · <a href="convertisseur-fcfa-euro.html">Convertisseur FCFA et euro</a> · <a href="calcul-tva.html">TVA</a> · <a href="remise-pourcentage.html">Remise et pourcentage</a> · <a href="mensualites-pret.html">Mensualités de prêt</a> · <a href="calculateur-tontine.html">Tontine</a> · <a href="prix-de-revient.html">Prix de revient</a></p>
+</section>
+
+<!-- EMPLACEMENT PUBLICITAIRE : collez ici le code de votre régie (ex. AdSense) ou vos liens d’affiliation. Fonctionne sur votre propre hébergement, pas dans la page publiée sur claude.ai -->
+
+<p class="note">Estimation indicative fournie à titre d’information : elle ne remplace pas l’avis d’un expert-comptable. Les charges varient selon votre statut et votre situation.</p>
+<footer class="foot"><span>© 2026 ANSAFA</span><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></footer>
+</main>
+
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var eur=function(n){return Math.round(n).toLocaleString('fr-FR')+' '+cur};
+var last='';
+function v(id){var x=parseFloat($(id).value);return isFinite(x)&&x>=0?x:0}
+function calc(){
+  var net=v('net'),frais=v('frais'),ch=v('charges')/100,cg=v('conges'),fe=v('feries'),au=v('autres'),nf=v('nonfact')/100,h=v('heures')||7;
+  $('chargesv').textContent=Math.round(ch*100)+' %';
+  $('nonfactv').textContent=Math.round(nf*100)+' %';
+  var ouvres=260-cg-fe-au;
+  var jours=ouvres*(1-nf);
+  var warn=$('warn');
+  if(jours<=0||ch>=1){
+    $('tjm').textContent='–';$('horaire').textContent='';
+    ['caan','cames','jours','jmois','netact'].forEach(function(i){$(i).textContent='–'});
+    warn.textContent='Ces paramètres ne laissent aucun jour facturable. Réduisez les absences ou le temps non facturable.';warn.hidden=false;last='';return;
+  }
+  warn.hidden=true;
+  var ca=(net*12+frais*12)/(1-ch);
+  var tjm=ca/jours;
+  $('tjm').textContent=eur(tjm);
+  $('horaire').textContent='soit '+eur(tjm/h)+' de l’heure';
+  $('caan').textContent=eur(ca);
+  $('cames').textContent=eur(ca/12);
+  $('jours').textContent=(Math.round(jours*10)/10).toLocaleString('fr-FR');
+  $('jmois').textContent=(Math.round(jours/12*10)/10).toLocaleString('fr-FR');
+  $('netact').textContent=eur((v('tjmact')*jours*(1-ch)-frais*12)/12);
+  last='Pour '+eur(net)+' net par mois : '+eur(tjm)+' par jour ('+eur(tjm/h)+' de l’heure), soit '+eur(ca)+' de chiffre d’affaires par an.';
+}
+var FX=655.957,cur='€',DX={"net": 300000, "frais": 20000, "tjmact": 20000},money=document.querySelectorAll('[data-money]');
+function applyCur(to,conv){cur=to;document.querySelectorAll('.cur').forEach(function(e){e.textContent=to});
+ if(conv){money.forEach(function(el){var x=parseFloat(el.value);if(!isFinite(x))return;el.value=to==='FCFA'?Math.round(x*FX/10)*10:Math.round(x/FX*100)/100})}}
+(function(){var tz='',lg=(navigator.languages||[navigator.language]).join(' ');
+try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+if(/-(CM|CI|SN|GA|CG|TD|CF|GQ|ML|BF|NE|TG|BJ)\b/i.test(lg)||/^Africa\/(Douala|Libreville|Bangui|Brazzaville|Ndjamena|Malabo|Dakar|Abidjan|Bamako|Ouagadougou|Niamey|Lome|Porto-Novo)$/.test(tz)){
+ $('dev').value='XAF';Object.keys(DX).forEach(function(k){$(k).value=DX[k]});applyCur('FCFA',false)}})();
+$('dev').addEventListener('change',function(){var to=this.value==='XAF'?'FCFA':'€';if(to!==cur)applyCur(to,true);calc()});
+document.querySelectorAll('input').forEach(function(i){i.addEventListener('input',calc)});
+$('copy').addEventListener('click',function(){
+  var b=$('copy');
+  if(!last)return;
+  try{navigator.clipboard.writeText(last).then(function(){b.textContent='Résumé copié';setTimeout(function(){b.textContent='Copier le résumé'},1800)},function(){b.textContent='Copie impossible'})}catch(e){b.textContent='Copie impossible'}
+});
+calc();
+})();
+</script>
+</body>
+</html>
